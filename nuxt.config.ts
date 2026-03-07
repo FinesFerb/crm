@@ -10,13 +10,19 @@ export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: false },
   modules: [
+    "@nuxt/ui",
     "@nuxt/image",
     "@nuxtjs/tailwindcss",
     "shadcn-nuxt",
     "@nuxtjs/google-fonts",
     "@nuxt/icon",
     "@pinia/nuxt",
+    "@vee-validate/nuxt",
   ],
+  css: ["~/assets/css/main.css"],
+  veeValidate: {
+    autoImports: true,
+  },
   shadcn: {
     /**
      * Prefix for all the imported component.
@@ -44,6 +50,6 @@ export default defineNuxtConfig({
     },
   },
   pinia: {
-    storesDirs: ['./stores/**'],
+    storesDirs: ["./stores/**"],
   },
 });

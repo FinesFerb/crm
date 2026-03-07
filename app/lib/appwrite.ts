@@ -1,13 +1,13 @@
-import { Client, Account, Databases } from "appwrite";
-import { useRuntimeConfig } from "#app";
+import { Client, Account, Databases, TablesDB } from "appwrite";
+// import { useRuntimeConfig } from "#app";
 
 export const getAppwrite = () => {
-  const config = useRuntimeConfig();
+  // const config = useRuntimeConfig();
   const client = new Client()
-    .setEndpoint(config.public.appwriteEndpoint)
-    .setProject(config.public.appwriteProjectId);
+    .setEndpoint("https://fra.cloud.appwrite.io/v1") // config.public.appwriteEndpoint
+    .setProject("69993d9400180c03422f"); // config.public.appwriteProjectId
   const account = new Account(client);
+  const tablesDb = new TablesDB(client);
   const databases = new Databases(client);
-  return { client, account, databases };
+  return { client, account, databases, tablesDb };
 };
-export { ID } from "appwrite";
