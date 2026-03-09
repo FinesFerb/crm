@@ -1,4 +1,4 @@
-import { Client, Account, Databases, TablesDB } from "appwrite";
+import { Client, Account, Databases, TablesDB, Storage } from "appwrite";
 // import { useRuntimeConfig } from "#app";
 
 export const getAppwrite = () => {
@@ -9,5 +9,6 @@ export const getAppwrite = () => {
   const account = new Account(client);
   const tablesDb = new TablesDB(client);
   const databases = new Databases(client);
-  return { client, account, databases, tablesDb };
+  const storage = new Storage(client);
+  return { client, account, databases, tablesDb, storage };
 };
