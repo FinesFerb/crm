@@ -19,7 +19,7 @@ export default defineNuxtConfig({
     "@pinia/nuxt",
     "@vee-validate/nuxt",
   ],
-  css: ["~/assets/css/main.css"],
+  css: ["~/assets/css/tailwind.css"],
   veeValidate: {
     autoImports: true,
   },
