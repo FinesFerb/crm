@@ -5,7 +5,7 @@ import { MENU_DATA } from "./menu.data";
 <template>
   <div>
     <NuxtLink
-      class="flex items-center py-1 px-3 rounded-lg w-full hover:bg-gray-700 hover:shadow transition-all mb-2.5"
+      class="flex items-center py-1 px-3 rounded-lg w-full hover:bg-amber-50 dark:hover:bg-gray-700 hover:shadow transition-all mb-2.5"
       v-for="value in MENU_DATA"
       :key="value.name"
       :to="value.url"

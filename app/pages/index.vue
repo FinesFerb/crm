@@ -12,6 +12,7 @@ useHead({
   title: "Home",
 });
 
+const colorMode = useColorMode();
 const { tablesDb } = getAppwrite();
 
 const dragCardRef = ref<ICard | null>(null);
@@ -66,8 +67,8 @@ function handleDrop(targetColumn: IColumn) {
           class="min-h-screen"
         >
           <div
-            class="rounded bg-slate-400 py-1 px-5 mb-2 text-center"
-            :style="generateColumnStyle(index, data?.length)"
+            class="rounded py-1 px-5 mb-2 text-center"
+            :style="generateColumnStyle(index, data?.length, colorMode.value === 'dark')"
           >
             {{ column.name }}
           </div>
@@ -75,7 +76,7 @@ function handleDrop(targetColumn: IColumn) {
           <UiCard
             v-for="card in column.items"
             :key="card.id"
-            class="mb-5 bg-slate-400"
+            class="mb-5 dark:bg-slate-400 bg-amber-100"
             draggable="true"
             @dragstart="() => handleDragStart(card, column)"
           >
