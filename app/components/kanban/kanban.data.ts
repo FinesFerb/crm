@@ -3,27 +3,27 @@ import type { IColumn } from "./kanban.types";
 
 export const KANBAN_DATA: IColumn[] = [
   {
-    id: EnumStatus.todo,
+    id: EnumStatus.TODO,
     name: "Входящие",
     items: [],
   },
   {
-    id: EnumStatus["to-be-agreed"],
+    id: EnumStatus.TO_BE_AGREED,
     name: "На согласовании",
     items: [],
   },
   {
-    id: EnumStatus["in-progress"],
+    id: EnumStatus.IN_PROGRESS,
     name: "В производстве",
     items: [],
   },
   {
-    id: EnumStatus.produced,
+    id: EnumStatus.PRODUCED,
     name: "На согласовании",
     items: [],
   },
   {
-    id: EnumStatus.done,
+    id: EnumStatus.DONE,
     name: "Выполненные",
     items: [],
   },
