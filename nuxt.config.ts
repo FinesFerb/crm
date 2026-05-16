@@ -50,6 +50,11 @@ export default defineNuxtConfig({
     },
   },
   pinia: {
-    storesDirs: ["./stores/**"],
+    storesDirs: ["~/stores/**"],
+  },
+  routeRules: {
+    "/api/v1/**": {
+      proxy: "http://localhost:5000/api/**",
+    },
   },
 });
