@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 
-interface IAuthStore {
+export interface IAuthStore {
   email: string;
   name: string;
   status: boolean;
