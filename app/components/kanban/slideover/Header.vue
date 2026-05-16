@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import dayjs from "dayjs";
 import { convertCurrency } from "~/lib/convertCurrency";
+import { useDealSlideStore } from "~/stores/deal-slide.store";
 
 const store = useDealSlideStore();
 </script>
