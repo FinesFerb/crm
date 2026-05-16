@@ -1,13 +1,13 @@
 export interface IBaseField {
-  $createdAt: string;
-  $id: string;
+  createdAt: string;
+  id: string;
 }
 
 export interface ICustomer extends IBaseField {
   name: string;
   email: string;
   avatar_url: string;
-  from_source?: string;
+  fromSource?: string;
 }
 
 export interface IComment extends IBaseField {
@@ -15,11 +15,11 @@ export interface IComment extends IBaseField {
 }
 
 export enum EnumStatus {
-  "todo" = "todo",
-  "to-be-agreed" = "to-be-agreed",
-  "in-progress" = "in-progress",
-  "produced" = "produced",
-  "done" = "done",
+  TODO = 'TODO',
+  TO_BE_AGREED ='TO_BE_AGREED',
+  IN_PROGRESS = 'IN_PROGRESS',
+  PRODUCED = 'PRODUCED',
+  DONE = 'DONE'
 }
 
 export interface IDeal extends IBaseField {
