@@ -1,10 +1,6 @@
 <script lang="ts" setup>
 import { useMutation } from "@tanstack/vue-query";
 import type { IDeal } from "~/types/deals.types";
-import { getAppwrite } from "~/lib/appwrite";
-import { ID } from "appwrite";
-
-const { tablesDb } = getAppwrite();
 
 const isOpenform = ref<boolean>(false);
 
@@ -36,22 +32,25 @@ const [price, priceAttrs] = defineField("price");
 const [customerName, customerNameAttrs] = defineField("customer.name");
 const [customerEmail, customerEmailAttrs] = defineField("customer.email");
 
+const createDeal = async (
+  data: IDealFormState,
+) => {
+  return $fetch("/api/v1/deal", {
+    method: "POST",
+    body: data,
+  });
+};
+
 const { mutate, isPending } = useMutation({
   mutationKey: ["create a new deal"],
-  mutationFn: (data: IDealFormState) =>
-    tablesDb.createRow({
-      databaseId: "699942e600231a20c577",
-      tableId: "deals",
-      rowId: ID.unique(),
-      data: data,
-    }),
+  mutationFn: (data: IDealFormState) => createDeal(data),
   onSuccess() {
     props.refetch();
     handleReset();
   },
 });
 
-const onSubmit = handleSubmit(values => mutate(values))
+const onSubmit = handleSubmit((values) => mutate(values));
 </script>
 
 <template>

@@ -6,7 +6,7 @@ export interface IBaseField {
 export interface ICustomer extends IBaseField {
   name: string;
   email: string;
-  avatar_url: string;
+  avatar: string;
   fromSource?: string;
 }
 

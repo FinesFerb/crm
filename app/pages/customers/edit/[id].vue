@@ -1,13 +1,10 @@
 <script lang="ts" setup>
 import { useMutation, useQuery } from "@tanstack/vue-query";
 import type { ICustomer } from "~/types/deals.types";
-import { getAppwrite } from "~/lib/appwrite";
-import { ID } from "appwrite";
-const { tablesDb, storage } = getAppwrite();
 
 interface ICustomerFormState extends Pick<
   ICustomer,
-  "avatar_url" | "email" | "name" | "from_source"
+  "avatar" | "email" | "name" | "fromSource"
 > {}
 
 interface IInputFileEvent extends Event {
@@ -24,14 +21,13 @@ const customerId = route.params.id as string;
 const { handleSubmit, defineField, setFieldValue, setValues, values } =
   useForm<ICustomerFormState>();
 
+const fetchCustomer = async (id: string): Promise<ICustomer> => {
+  return $fetch(`/api/v1/customer/${id}`);
+};
+
 const { data, isSuccess } = useQuery({
   queryKey: ["get customer", customerId],
-  queryFn: () =>
-    tablesDb.getRow({
-      databaseId: "699942e600231a20c577",
-      tableId: "customers",
-      rowId: customerId,
-    }),
+  queryFn: () => fetchCustomer(customerId),
 });
 
 watch(isSuccess, () => {
@@ -39,44 +35,47 @@ watch(isSuccess, () => {
   setValues({
     email: initialData.email,
     name: initialData.name,
-    avatar_url: initialData.avatar_url,
-    from_source: initialData.from_source || "",
+    avatar: initialData.avatar,
+    fromSource: initialData.fromSource || "",
   });
 });
 
 const [name, nameAttrs] = defineField("name");
 const [email, emailAttrs] = defineField("email");
-const [fromSource, fromSourceAttrs] = defineField("from_source");
+const [fromSource, fromSourceAttrs] = defineField("fromSource");
+
+const updateCustomer = async (customerId: string, data: ICustomerFormState) => {
+  return $fetch(`/api/v1/customer/${customerId}`, {
+    method: "PATCH",
+    body: data,
+  });
+};
 
 const { mutate, isPending } = useMutation({
   mutationKey: ["update customer", customerId],
-  mutationFn: (data: ICustomerFormState) =>
-    tablesDb.updateRow({
-      databaseId: "699942e600231a20c577",
-      tableId: "customers",
-      rowId: customerId,
-      data: data,
-    }),
+  mutationFn: (data: ICustomerFormState) => updateCustomer(customerId, data),
 });
 
 const onSubmit = handleSubmit((values) => {
   mutate(values);
 });
 
+const uploadFile = async (file: File): Promise<string> => {
+  const formData = new FormData();
+  formData.append('file', file);
+  const response = await $fetch("/api/v1/storage", {
+    method: "POST",
+    body: formData,
+  });
+  return response as string;
+};
+
+// TODO: Загрузка изображения
 const { mutate: uploadImage, isPending: isUploadImagePending } = useMutation({
   mutationKey: ["upload image"],
-  mutationFn: (file: File) =>
-    storage.createFile({
-      bucketId: "699948d000281057c5ba",
-      fileId: ID.unique(),
-      file,
-    }),
+  mutationFn: (file: File) => uploadFile(file),
   onSuccess(data) {
-    const response = storage.getFileDownload({
-      bucketId: "699948d000281057c5ba",
-      fileId: data.$id,
-    });
-    setFieldValue("avatar_url", response);
+    setFieldValue("avatar", data);
   },
 });
 </script>
@@ -109,8 +108,8 @@ const { mutate: uploadImage, isPending: isUploadImagePending } = useMutation({
         class="input"
       />
       <img
-        v-if="values.avatar_url || isUploadImagePending"
-        :src="values.avatar_url"
+        v-if="values.avatar || isUploadImagePending"
+        :src="values.avatar"
         alt=""
         width="50"
         height="50"
@@ -131,7 +130,13 @@ const { mutate: uploadImage, isPending: isUploadImagePending } = useMutation({
           />
         </label>
       </div>
-      <UButton type="submit" :disabled="isPending" color="neutral" variant="outline" class="mt-3 cursor-pointer">
+      <UButton
+        type="submit"
+        :disabled="isPending"
+        color="neutral"
+        variant="outline"
+        class="mt-3 cursor-pointer"
+      >
         {{ isPending ? "Загрузка..." : "Сохранить" }}
       </UButton>
     </form>

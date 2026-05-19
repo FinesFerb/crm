@@ -1,16 +1,12 @@
 <script lang="ts" setup>
-import { getAppwrite } from "~/lib/appwrite";
-import { useAuthStore, useIsLoadingStore } from "~/stores/auth.store";
-
-const { account } = getAppwrite();
+import { useAuthStore, useIsLoadingStore, type IAuthStore } from "~/stores/auth.store";
 
 const isLoadingStore = useIsLoadingStore();
 const authStore = useAuthStore();
 const router = useRouter();
-
 onMounted(async () => {
   try {
-    const user = await account.get();
+    const user: IAuthStore = await $fetch("/api/v1/auth/account");
     if (user) authStore.set(user);
   } catch (error) {
     router.push("/login");

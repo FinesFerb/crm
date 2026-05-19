@@ -1,8 +1,6 @@
 <script lang="ts" setup>
-import { getAppwrite } from "~/lib/appwrite";
 import { useAuthStore, useIsLoadingStore } from "~/stores/auth.store";
 
-const { account } = getAppwrite();
 const isLoadingStore = useIsLoadingStore();
 const authStore = useAuthStore();
 const router = useRouter();
@@ -18,7 +16,9 @@ const isDark = computed({
 
 const logout = async () => {
   isLoadingStore.set(true);
-  await account.deleteSession({ sessionId: "current" });
+  await $fetch("/api/v1/auth/logout", {
+    method: "POST",
+  });
   authStore.clear();
   await router.push("/login");
   isLoadingStore.set(false);

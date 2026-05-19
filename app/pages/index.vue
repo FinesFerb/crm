@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import type { ICard, IColumn } from "~/components/kanban/kanban.types";
 import { useKanbanQuery } from "~/components/kanban/useKanbanQuery";
+import { useDealSlideStore } from "~/stores/deal-slide.store";
 import { convertCurrency } from "~/lib/convertCurrency";
 import dayjs from "dayjs";
 import { useMutation } from "@tanstack/vue-query";
-import { getAppwrite } from "~/lib/appwrite";
 import type { EnumStatus } from "~/types/deals.types";
 import { generateColumnStyle } from "~/components/kanban/generate-gradient";
 
@@ -13,7 +13,6 @@ useHead({
 });
 
 const colorMode = useColorMode();
-const { tablesDb } = getAppwrite();
 
 const dragCardRef = ref<ICard | null>(null);
 const sourceColumnRef = ref<IColumn | null>(null);
@@ -23,18 +22,22 @@ const store = useDealSlideStore();
 
 type TypeMutationVariables = {
   docId: string;
-  status?: EnumStatus;
+  status: EnumStatus;
+};
+
+const updateDeal = async (
+  id: string,
+  status: EnumStatus,
+) => {
+  return $fetch(`/api/v1/deal/${id}`, {
+    method: "PATCH",
+    body: { status },
+  });
 };
 
 const { mutate } = useMutation({
   mutationKey: ["move card"],
-  mutationFn: ({ docId, status }: TypeMutationVariables) =>
-    tablesDb.updateRow({
-      databaseId: "699942e600231a20c577",
-      tableId: "deals",
-      rowId: docId,
-      data: { status },
-    }),
+  mutationFn: ({ docId, status }: TypeMutationVariables) => updateDeal(docId, status),
   onSuccess: () => refetch(),
 });
 

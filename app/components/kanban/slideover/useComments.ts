@@ -1,19 +1,19 @@
 import { useQuery } from "@tanstack/vue-query";
-import { Query } from "appwrite";
-import { getAppwrite } from "~/lib/appwrite";
-const { tablesDb } = getAppwrite();
+import { useDealSlideStore } from "~/stores/deal-slide.store";
 
 export function useComments() {
   const store = useDealSlideStore();
   const cardId = store.card?.id || "";
+
+  const fetchComments = async (cardId: string) => {
+    return $fetch("/api/v1/comment", {
+      method: "GET",
+      params: { cardId: cardId },
+    });
+  };
+
   return useQuery({
     queryKey: ["deal", cardId],
-    queryFn: () =>
-      tablesDb.getRow({
-        databaseId: "699942e600231a20c577",
-        tableId: "deals",
-        rowId: cardId,
-        queries: [Query.select(["*", "comments.*", "customer.*"])],
-      }),
+    queryFn: () => fetchComments(cardId),
   });
 }

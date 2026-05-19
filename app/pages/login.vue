@@ -1,8 +1,26 @@
 <script lang="ts" setup>
-import { getAppwrite, ID } from "~/lib/appwrite";
 import { useAuthStore, useIsLoadingStore } from "~/stores/auth.store";
 
-const { account } = getAppwrite();
+const fetchLogin = async (
+  email: string,
+  password: string,
+): Promise<{ email: string; name: string; status: boolean }> => {
+  return $fetch("/api/v1/auth/login", {
+    method: "POST",
+    body: { email, password },
+  });
+};
+
+const fetchRegister = async (
+  name: string,
+  email: string,
+  password: string,
+): Promise<{ email: string; name: string; status: boolean }> => {
+  return $fetch("/api/v1/auth/register", {
+    method: "POST",
+    body: { name, email, password },
+  });
+};
 
 useHead({
   title: "Login",
@@ -18,11 +36,28 @@ const router = useRouter();
 
 const login = async () => {
   isLoadingStore.set(true);
-  await account.createEmailPasswordSession({
-    email: emailRef.value,
-    password: passwordRef.value,
-  });
-  const response = await account.get();
+  const response = await fetchLogin(emailRef.value, passwordRef.value);
+  if (response) {
+    authStore.set({
+      email: response.email,
+      name: response.name,
+      status: response.status,
+    });
+  }
+  emailRef.value = "";
+  passwordRef.value = "";
+  nameRef.value = "";
+  await router.push("/");
+  isLoadingStore.set(false);
+};
+
+const register = async () => {
+  isLoadingStore.set(true);
+  const response = await fetchRegister(
+    nameRef.value,
+    emailRef.value,
+    passwordRef.value,
+  );
   if (response) {
     authStore.set({
       email: response.email,
@@ -36,17 +71,6 @@ const login = async () => {
 
   await router.push("/");
   isLoadingStore.set(false);
-};
-
-const register = async () => {
-  isLoadingStore.set(true);
-  await account.create({
-    userId: ID.unique(),
-    email: emailRef.value,
-    password: passwordRef.value,
-    name: nameRef.value,
-  });
-  await login();
 };
 </script>
 

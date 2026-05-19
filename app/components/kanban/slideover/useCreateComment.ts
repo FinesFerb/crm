@@ -1,21 +1,21 @@
 import { useMutation } from "@tanstack/vue-query";
-import { ID } from "appwrite";
-import { getAppwrite } from "~/lib/appwrite";
-const { tablesDb } = getAppwrite();
+import { useDealSlideStore } from "~/stores/deal-slide.store";
 
 export function useCreateComment({ refetch }: { refetch: () => void }) {
   const store = useDealSlideStore();
   const commentRef = ref<string>();
 
+  const createComment = async (data: { text: string; idDeal: number }) => {
+    return $fetch("/api/v1/comment", {
+      method: "POST",
+      body: data,
+    });
+  };
+
   const { mutate } = useMutation({
-  mutationKey: ["add comment", commentRef.value],
+    mutationKey: ["add comment", commentRef.value],
     mutationFn: () =>
-      tablesDb.createRow({
-        databaseId: "699942e600231a20c577",
-        tableId: "comments",
-        rowId: ID.unique(),
-        data: { text: commentRef.value, deal: store.card?.id },
-      }),
+      createComment({ text: commentRef.value!, idDeal: +store.card!.id }),
     onSuccess: () => {
       refetch();
       commentRef.value = "";

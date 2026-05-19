@@ -1,16 +1,14 @@
 <script lang="ts" setup>
 import { useQuery } from "@tanstack/vue-query";
-import { getAppwrite } from "~/lib/appwrite";
 import type { ICustomer } from "~/types/deals.types";
-const { tablesDb } = getAppwrite();
+
+const fetchCustomers = async (): Promise<ICustomer[]> => {
+  return $fetch("/api/v1/customer");
+};
 
 const { data, isLoading } = useQuery({
   queryKey: ["customers"],
-  queryFn: () =>
-    tablesDb.listRows({
-      databaseId: "699942e600231a20c577",
-      tableId: "customers",
-    }),
+  queryFn: fetchCustomers,
 });
 </script>
 
@@ -29,13 +27,13 @@ const { data, isLoading } = useQuery({
       </UiTableHeader>
       <UiTableBody>
         <UiTableRow
-          v-for="customer in (data?.rows as unknown as ICustomer[])"
-          :key="customer.$id"
+          v-for="customer in data as unknown as ICustomer[]"
+          :key="customer.id"
         >
-          <UiTableCell>   
-            <NuxtLink :href="`/customers/edit/${customer.$id}`">
+          <UiTableCell>
+            <NuxtLink :href="`/customers/edit/${customer.id}`">
               <NuxtImg
-                :src="customer.avatar_url"
+                :src="customer.avatar"
                 :alt="customer.name"
                 width="50"
                 height="50"
@@ -45,7 +43,7 @@ const { data, isLoading } = useQuery({
           </UiTableCell>
           <UiTableCell class="font-medium">{{ customer.name }}</UiTableCell>
           <UiTableCell>{{ customer.email }}</UiTableCell>
-          <UiTableCell>{{ customer.from_source }}</UiTableCell>
+          <UiTableCell>{{ customer.fromSource }}</UiTableCell>
         </UiTableRow>
       </UiTableBody>
     </UiTable>
